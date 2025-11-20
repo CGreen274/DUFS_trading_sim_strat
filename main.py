@@ -5,7 +5,6 @@ import sys
 from typing import Dict, List
 import importlib.util
 import pandas as pd
-import matplotlib.pyplot as plt
 import copy
 
 from datamodel import Portfolio, State
@@ -123,16 +122,18 @@ def prepare_analytics_data(
         offer_prices = []
         for tick in ticks:
             try:
-                row = market_data[market_data["timestamp"] == tick * 100]
-                row = row[row["product"] == product]
+                row = market_data[(market_data["timestamp"] == tick) & (market_data["product"] == product)]
+                if row.empty:
+                    raise IndexError("no row for tick")
+                # Take the first snapshot for this tick
                 best_bid = row["bid_price_1"].iloc[0]
                 best_ask = row["ask_price_1"].iloc[0]
                 mid_price = (best_bid + best_ask) / 2
                 bid_prices.append(best_bid)
                 offer_prices.append(best_ask)
                 mid_prices.append(mid_price)
-            except:
-                # If data missing, use NaN
+            except Exception:
+                # If data missing, keep series aligned with None
                 mid_prices.append(None)
                 bid_prices.append(None)
                 offer_prices.append(None)
@@ -219,7 +220,7 @@ if __name__ == "__main__":
         help="Main data file path",
     )
     parser.add_argument(
-        "--algo", default="examplealgo.py", help="Trading alngorithm path"
+        "--algo", default="pairs_trading_strategy.py", help="Trading algorithm path"
     )
     args = parser.parse_args()
 

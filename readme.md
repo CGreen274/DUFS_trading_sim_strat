@@ -21,4 +21,3 @@ On each timestep, `Trader.run()` returns a list of orders. Each order in this li
 
 ### Bots:
 On each timestamp, your algorithm will see the current orderbook and place orders. If these orders don't immediately match with a resting order, they will be added to the orderbook. Before the next timestamp, some bot trades may take place that can match with orders left on the orderbook.
-
